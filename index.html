@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑이 & 스퀴시 ASMR 유튜브 라이브 만들기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Gaegu & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fff4f8;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .font-gaegu {
+            font-family: 'Gaegu', cursive;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ffe3ee;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff85b3;
+            border-radius: 10px;
+        }
+        /* Glassmorphism card */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 182, 217, 0.5);
+        }
+        .squishy-shadow {
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.3), 0 8px 10px -6px rgba(236, 72, 153, 0.2);
+        }
+        /* Animation keyframes */
+        @keyframes floatBubble {
+            0% { transform: translateY(0px) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+        }
+        .animate-bubble {
+            animation: floatBubble 1.2s ease-out forwards;
+        }
+        @keyframes superchatPop {
+            0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+            50% { transform: scale(1.05) translateY(0); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-superchat {
+            animation: superchatPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 via-purple-100 to-indigo-100 min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white/90 backdrop-blur-md border-b-2 border-pink-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-400 to-rose-300 flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid font-gaegu text-2xl">✨</i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold font-gaegu text-pink-600 leading-tight">말랑이 ASMR 방송국</h1>
+                    <p class="text-xs text-pink-400 font-medium hidden sm:block">만지고 늘이고 파츠 만들어 코인 벌기!</p>
+                </div>
+            </div>
+
+            <!-- Coin & Live Badge -->
+            <div class="flex items-center space-x-3">
+                <!-- Coins display -->
+                <div class="flex items-center bg-amber-50 border-2 border-amber-300 rounded-full px-3.5 py-1.5 shadow-inner">
+                    <i class="fa-solid fa-coins text-amber-500 text-lg mr-2 animate-bounce"></i>
+                    <span id="coin-count" class="font-bold text-amber-700 text-lg">500</span>
+                    <span class="text-xs text-amber-600 ml-1 font-bold">코인</span>
+                </div>
+
+                <!-- Live Toggle Button -->
+                <button id="live-toggle-btn" onclick="toggleLiveStream()" class="flex items-center space-x-2 bg-slate-200 hover:bg-red-500 text-slate-700 hover:text-white px-4 py-1.5 rounded-full font-bold text-sm transition-all shadow-sm">
+                    <span class="w-3 h-3 rounded-full bg-slate-400" id="live-dot"></span>
+                    <span id="live-text">라이브 시작</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto w-full p-2 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow">
+
+        <!-- Left Sidebar: Squishy Selector & Customizer -->
+        <section class="lg:col-span-3 flex flex-col space-y-4">
+            <!-- Mode Tabs -->
+            <div class="bg-white/80 p-1.5 rounded-2xl border border-pink-200 flex space-x-1 shadow-sm">
+                <button onclick="switchTab('collection')" id="tab-collection" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl bg-pink-500 text-white shadow transition">
+                    <i class="fa-solid fa-shapes mr-1"></i>보관함
+                </button>
+                <button onclick="switchTab('maker')" id="tab-maker" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-pink-100 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>만들기
+                </button>
+                <button onclick="switchTab('shop')" id="tab-shop" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-pink-100 transition">
+                    <i class="fa-solid fa-store mr-1"></i>상점
+                </button>
+            </div>
+
+            <!-- Tab 1: Collection -->
+            <div id="view-collection" class="bg-white/80 rounded-2xl p-3 border border-pink-200 flex-1 flex flex-col shadow-sm">
+                <h2 class="text-sm font-bold text-slate-700 mb-2 flex items-center justify-between">
+                    <span><i class="fa-solid fa-heart text-pink-400 mr-1.5"></i>내 말랑이 목록</span>
+                    <span class="text-xs bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full font-bold" id="item-count-badge">0개 보유</span>
+                </h2>
+                <div id="collection-grid" class="grid grid-cols-2 gap-2 overflow-y-auto max-h-[420px] p-1">
+                    <!-- Dynamic collection items will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Maker Studio -->
+            <div id="view-maker" class="bg-white/80 rounded-2xl p-4 border border-pink-200 flex-1 hidden flex-col shadow-sm space-y-3 overflow-y-auto max-h-[500px]">
+                <h2 class="text-sm font-bold text-pink-600 flex items-center">
+                    <i class="fa-solid fa-palette mr-1.5"></i>나만의 말랑이 만들기
+                </h2>
+
+                <!-- Name input -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">말랑이 이름</label>
+                    <input type="text" id="maker-name" value="달콤 젤리 냥이" class="w-full px-3 py-1.5 text-sm border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400">
+                </div>
+
+                <!-- Texture Type -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">촉감 & ASMR 소리</label>
+                    <select id="maker-texture" class="w-full px-3 py-1.5 text-sm border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white">
+                        <option value="water">💧 푸딩 물말랑이 (찰랑소리)</option>
+                        <option value="foam">☁️ 메모리폼 스퀴시 (푹신소리)</option>
+                        <option value="slime">✨ 클리어 슬랑이 (바삭기포)</option>
+                        <option value="butter">🧈 버터 말랑이 (쫀득소리)</option>
+                        <option value="keycap">⌨️ 말랑 키캡 스 스위치 (토크토크 소리)</option>
+                    </select>
+                </div>
+
+                <!-- Base Shape -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">모양 선택</label>
+                    <div class="grid grid-cols-4 gap-1.5" id="shape-picker">
+                        <button onclick="selectMakerShape('cat')" data-shape="cat" class="shape-btn p-2 border-2 border-pink-400 bg-pink-50 rounded-xl text-center text-lg">🐱</button>
+                        <button onclick="selectMakerShape('bear')" data-shape="bear" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">🐻</button>
+                        <button onclick="selectMakerShape('peach')" data-shape="peach" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">🍑</button>
+                        <button onclick="selectMakerShape('bunny')" data-shape="bunny" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">🐰</button>
+                        <button onclick="selectMakerShape('heart')" data-shape="heart" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">💖</button>
+                        <button onclick="selectMakerShape('star')" data-shape="star" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">⭐</button>
+                        <button onclick="selectMakerShape('keycap')" data-shape="keycap" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">⌨️</button>
+                        <button onclick="selectMakerShape('chick')" data-shape="chick" class="shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg">🐥</button>
+                    </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">메인 컬러</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="color" id="maker-color" value="#ff9ebb" class="w-9 h-9 rounded-xl cursor-pointer border-0">
+                        <span id="color-hex" class="text-xs font-mono text-slate-500">#ff9ebb</span>
+                    </div>
+                </div>
+
+                <!-- Face Sticker -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">표정 스티커</label>
+                    <select id="maker-face" class="w-full px-3 py-1.5 text-sm border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white">
+                        <option value="cute">◕‿◕ 귀염이</option>
+                        <option value="uwu">uwu 모에모에</option>
+                        <option value="happy">^-^ 해피</option>
+                        <option value="wink">◕‿- 윙크</option>
+                        <option value="sleepy">-_- zZZ 자는표정</option>
+                    </select>
+                </div>
+
+                <!-- Inner Glitter/Decor -->
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">내부 파츠 Decor</label>
+                    <select id="maker-decor" class="w-full px-3 py-1.5 text-sm border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white">
+                        <option value="glitter">✨ 반짝이 가루</option>
+                        <option value="beads">🔮 하트 펄 구슬</option>
+                        <option value="foam_balls">⚪ 알록달록 폼볼</option>
+                        <option value="none">❌ 없음 (심플)</option>
+                    </select>
+                </div>
+
+                <button onclick="createNewSquishy()" class="w-full bg-gradient-to-r from-pink-500 to-rose-400 text-white font-bold py-2.5 rounded-xl shadow-md hover:brightness-105 active:scale-95 transition mt-2">
+                    <i class="fa-solid fa-magic mr-1"></i>새 말랑이 완성하기!
+                </button>
+            </div>
+
+            <!-- Tab 3: Shop -->
+            <div id="view-shop" class="bg-white/80 rounded-2xl p-3 border border-pink-200 flex-1 hidden flex-col shadow-sm">
+                <h2 class="text-sm font-bold text-amber-600 mb-2 flex items-center">
+                    <i class="fa-solid fa-cart-shopping mr-1.5"></i>레어 스퀴시 상점
+                </h2>
+                <div id="shop-grid" class="grid grid-cols-1 gap-2 overflow-y-auto max-h-[420px] p-1">
+                    <!-- Shop items rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Play Area: Interactive Squishy Playground -->
+        <section class="lg:col-span-6 flex flex-col space-y-3">
+            <!-- Playground Box -->
+            <div id="playground-card" class="glass-panel rounded-3xl p-4 shadow-xl flex flex-col justify-between items-center relative overflow-hidden min-h-[460px] sm:min-h-[520px]">
+                
+                <!-- Top Status Bar -->
+                <div class="w-full flex items-center justify-between z-10">
+                    <div class="bg-white/90 backdrop-blur rounded-full px-4 py-1.5 border border-pink-200 shadow-sm flex items-center space-x-2">
+                        <span id="current-squishy-emoji" class="text-xl">🍑</span>
+                        <div>
+                            <div id="current-squishy-name" class="font-bold text-sm text-slate-800">복숭아 젤리 말랑이</div>
+                            <div id="current-squishy-type" class="text-[10px] text-pink-500 font-bold uppercase">💧 푸딩 물말랑이</div>
+                        </div>
+                    </div>
+
+                    <!-- ASMR Sound Volume Toggle -->
+                    <button onclick="toggleAudioMute()" id="sound-btn" class="w-10 h-10 rounded-full bg-white/90 border border-pink-200 text-pink-500 shadow-sm flex items-center justify-center hover:bg-pink-50 transition">
+                        <i class="fa-solid fa-volume-high text-base" id="sound-icon"></i>
+                    </button>
+                </div>
+
+                <!-- Floating Interactive Canvas -->
+                <div class="relative w-full flex-1 flex items-center justify-center my-2 cursor-grab active:cursor-grabbing select-none" id="canvas-container">
+                    <!-- Canvas for elastic physics simulation -->
+                    <canvas id="squishy-canvas" width="450" height="420" class="w-full max-w-[450px] h-[380px] sm:h-[420px] drop-shadow-xl"></canvas>
+                    
+                    <!-- Touch Tip Overlay -->
+                    <div id="interaction-guide" class="absolute bottom-2 bg-black/40 text-white text-xs px-3 py-1 rounded-full backdrop-blur pointer-events-none transition-opacity duration-500">
+                        👆 마우스나 손가락으로 눌러보고, 끌어서 늘려보세요!
+                    </div>
+
+                    <!-- Visual Particles overlay container -->
+                    <div id="particle-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                </div>
+
+                <!-- Interaction Tool Bar -->
+                <div class="w-full bg-white/90 backdrop-blur rounded-2xl p-2 border border-pink-200 shadow-md grid grid-cols-4 gap-2 z-10">
+                    <button onclick="setAction('touch')" id="tool-touch" class="tool-btn bg-pink-500 text-white rounded-xl py-2 flex flex-col items-center justify-center shadow transition font-bold text-xs">
+                        <i class="fa-solid fa-hand-pointer text-base mb-1"></i>
+                        <span>톡톡 만지기</span>
+                    </button>
+                    <button onclick="setAction('squish')" id="tool-squish" class="tool-btn bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-xl py-2 flex flex-col items-center justify-center transition font-bold text-xs">
+                        <i class="fa-solid fa-compress text-base mb-1"></i>
+                        <span>꾹 누르기</span>
+                    </button>
+                    <button onclick="setAction('stretch')" id="tool-stretch" class="tool-btn bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-xl py-2 flex flex-col items-center justify-center transition font-bold text-xs">
+                        <i class="fa-solid fa-arrows-left-right-to-line text-base mb-1"></i>
+                        <span>쭈욱 늘이기</span>
+                    </button>
+                    <button onclick="popBubblesEffect()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl py-2 flex flex-col items-center justify-center transition font-bold text-xs">
+                        <i class="fa-solid fa-burst text-base mb-1 text-amber-600"></i>
+                        <span>기포 터뜨리기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Sidebar: Simulated YouTube Live Stream Panel -->
+        <section class="lg:col-span-3 flex flex-col space-y-3">
+            <div class="bg-white/90 rounded-2xl border-2 border-red-200 p-3 shadow-md flex-1 flex flex-col h-full min-h-[460px]">
+                <!-- Live Broadcast Status Header -->
+                <div class="flex items-center justify-between border-b pb-2 mb-2 border-red-100">
+                    <div class="flex items-center space-x-2">
+                        <span class="flex h-3 w-3 relative">
+                          <span id="live-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75 hidden"></span>
+                          <span id="live-badge-dot" class="relative inline-flex rounded-full h-3 w-3 bg-slate-400"></span>
+                        </span>
+                        <span id="live-status-title" class="font-bold text-xs text-slate-600">방송 OFF</span>
+                    </div>
+
+                    <!-- Viewer Counter -->
+                    <div class="flex items-center space-x-1 text-xs text-slate-500 font-bold">
+                        <i class="fa-solid fa-user text-red-400"></i>
+                        <span id="viewer-count">0</span>명 시청 중
+                    </div>
+                </div>
+
+                <!-- YouTube Live Chat Stream Area -->
+                <div class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs mb-2" id="live-chat-box">
+                    <div class="text-center text-slate-400 py-8 font-gaegu text-lg">
+                        방송 시작 버튼을 누르면<br>시청자들이 들어와 후원을 해줍니다! 💖
+                    </div>
+                </div>
+
+                <!-- Superchat Alert Box (Popup during donations) -->
+                <div id="superchat-toast" class="hidden animate-superchat bg-gradient-to-r from-amber-400 to-amber-500 text-slate-900 rounded-xl p-3 shadow-lg mb-2 border-2 border-amber-200">
+                    <div class="flex items-center justify-between font-bold text-xs">
+                        <span id="sc-user">💎 말랑이매니아</span>
+                        <span id="sc-amount" class="bg-amber-900 text-amber-200 px-2 py-0.5 rounded-full">+50 코인</span>
+                    </div>
+                    <p id="sc-msg" class="text-xs mt-1 font-medium">우와 소리 대박이에요!! 늘리기 더 해주세요!!</p>
+                </div>
+
+                <!-- Interactive Chat Input simulation -->
+                <div class="flex items-center space-x-1 pt-2 border-t border-slate-100">
+                    <input type="text" id="user-chat-input" placeholder="시청자에게 답변 남기기..." class="flex-1 bg-slate-100 border-0 text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-red-400 focus:outline-none">
+                    <button onclick="sendUserChat()" class="bg-red-500 hover:bg-red-600 text-white rounded-xl px-3 py-2 text-xs font-bold transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Mystery Box / Reward Popups -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl text-center transform scale-90 transition-transform duration-300 border-4 border-pink-200" id="modal-content">
+            <div class="text-5xl mb-3" id="modal-emoji">🎁</div>
+            <h3 class="text-xl font-bold text-slate-800 mb-1" id="modal-title">축하합니다!</h3>
+            <p class="text-sm text-slate-600 mb-4" id="modal-body">새로운 레어 말랑이를 획득하셨습니다!</p>
+            <button onclick="closeModal()" class="w-full bg-pink-500 text-white font-bold py-2.5 rounded-xl shadow-md hover:bg-pink-600 transition">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           1. AUDIO SYNTHESIZER (Web Audio ASMR Engine)
+           ========================================== */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudioMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('sound-btn');
+            if (isMuted) {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                btn.classList.add('bg-slate-100');
+            } else {
+                icon.className = 'fa-solid fa-volume-high text-pink-500';
+                btn.classList.remove('bg-slate-100');
+                playASMRSound('touch', 'water');
+            }
+        }
+
+        // Procedural ASMR sound generator
+        function playASMRSound(action, textureType) {
+            if (isMuted) return;
+            initAudio();
+
+            const now = audioCtx.currentTime;
+
+            if (action === 'touch') {
+                // Short satisfying squelch/pop or keycap thock
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                let baseFreq = textureType === 'water' ? 320 : textureType === 'foam' ? 180 : textureType === 'keycap' ? 140 : 250;
+                osc.type = textureType === 'slime' ? 'triangle' : textureType === 'keycap' ? 'square' : 'sine';
+                
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * (textureType === 'keycap' ? 0.2 : 0.4), now + 0.12);
+
+                gain.gain.setValueAtTime(textureType === 'keycap' ? 0.4 : 0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                // Add deep thock filter for keycaps
+                if (textureType === 'keycap') {
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 350;
+                    osc.connect(filter);
+                    filter.connect(gain);
+                } else {
+                    osc.connect(gain);
+                }
+
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.12);
+
+            } else if (action === 'squish') {
+                // Deeper slow squish with filtered noise
+                const bufferSize = audioCtx.sampleRate * 0.25;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(textureType === 'foam' ? 300 : textureType === 'keycap' ? 220 : 800, now);
+                filter.frequency.linearRampToValueAtTime(100, now + 0.25);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                noise.start(now);
+
+            } else if (action === 'stretch') {
+                // Rising stretch sound
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.linearRampToValueAtTime(380, now + 0.2);
+
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.2);
+
+            } else if (action === 'coin') {
+                // Coin chime
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                freqs.forEach((f, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.frequency.value = f;
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.05);
+                    osc.stop(now + idx * 0.05 + 0.2);
+                });
+            } else if (action === 'pop') {
+                // Bubble pop
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600 + Math.random() * 400, now);
+                osc.frequency.exponentialRampToValueAtTime(150, now + 0.06);
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+        }
+
+        /* ==========================================
+           2. SQUISHY DATA & GAME STATE
+           ========================================== */
+        let coins = 500;
+        let isLive = false;
+        let liveViewerCount = 0;
+        let liveTimer = null;
+        let currentTool = 'touch'; // touch, squish, stretch
+
+        // Squishy Item Database
+        const defaultItems = [
+            { id: 'sq_peach', name: '복숭아 젤리 말랑이', emoji: '🍑', color: '#ff9ebb', shape: 'peach', texture: 'water', face: 'cute', decor: 'glitter', price: 0, unlocked: true },
+            { id: 'sq_keycap_paw', name: '말랑 냥발 키캡 스퀴시', emoji: '🐾', color: '#ffb3c6', shape: 'keycap', texture: 'keycap', face: 'cute', decor: 'beads', price: 0, unlocked: true },
+            { id: 'sq_cat', name: '황금 냐옹 스퀴시', emoji: '🐱', color: '#ffd166', shape: 'cat', texture: 'foam', face: 'uwu', decor: 'beads', price: 0, unlocked: true },
+            { id: 'sq_clear_slime', name: '은하수 클리어 슬랑이', emoji: '✨', color: '#a0c4ff', shape: 'star', texture: 'slime', face: 'happy', decor: 'beads', price: 150, unlocked: false },
+            { id: 'sq_butter_bear', name: '버터 곰돌이 스퀴시', emoji: '🐻', color: '#f3c68f', shape: 'bear', texture: 'butter', face: 'sleepy', decor: 'none', price: 300, unlocked: false },
+            { id: 'sq_keycap_thock', name: '도마뱀 스위치 기계식 키캡', emoji: '⌨️', color: '#80ed99', shape: 'keycap', texture: 'keycap', face: 'wink', decor: 'glitter', price: 400, unlocked: false },
+            { id: 'sq_bunny_pop', name: '토끼 기포 버블 슬랑이', emoji: '🐰', color: '#ffb7b2', shape: 'bunny', texture: 'water', face: 'wink', decor: 'foam_balls', price: 500, unlocked: false }
+        ];
+
+        let userInventory = [...defaultItems];
+        let currentSquishy = userInventory[0];
+
+        /* ==========================================
+           3. ELASTIC 2D CANVAS PHYSICS ENGINE
+           ========================================== */
+        const canvas = document.getElementById('squishy-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Physics Mesh Nodes
+        let nodes = [];
+        const NUM_NODES = 24;
+        let center = { x: 225, y: 210 };
+        let radius = 100;
+        let isDragging = false;
+        let activeNodeIndex = -1;
+        let touchPos = { x: 0, y: 0 };
+        let stretchFactor = { x: 1, y: 1 };
+
+        // Initialize deformable ring mesh
+        function initMesh() {
+            nodes = [];
+            for (let i = 0; i < NUM_NODES; i++) {
+                const angle = (i / NUM_NODES) * Math.PI * 2;
+                nodes.push({
+                    baseAngle: angle,
+                    x: center.x + Math.cos(angle) * radius,
+                    y: center.y + Math.sin(angle) * radius,
+                    targetX: center.x + Math.cos(angle) * radius,
+                    targetY: center.y + Math.sin(angle) * radius,
+                    vx: 0,
+                    vy: 0
+                });
+            }
+        }
+
+        // Render loop for soft spring physics
+        function updatePhysics() {
+            // Memory foam bounce back speed based on texture
+            let elasticity = currentSquishy.texture === 'foam' ? 0.04 : currentSquishy.texture === 'butter' ? 0.07 : currentSquishy.texture === 'keycap' ? 0.15 : 0.12;
+            let damping = currentSquishy.texture === 'water' ? 0.82 : currentSquishy.texture === 'keycap' ? 0.75 : 0.88;
+
+            nodes.forEach((node, i) => {
+                // Calculate original target position
+                const angle = node.baseAngle;
+                let currentRadiusX = radius * stretchFactor.x;
+                let currentRadiusY = radius * stretchFactor.y;
+
+                // Adjust shape contour
+                if (currentSquishy.shape === 'heart') {
+                    // Heart parametric curve offset
+                    const t = angle;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                    node.targetX = center.x + hx * (radius / 16) * stretchFactor.x;
+                    node.targetY = center.y + hy * (radius / 16) * stretchFactor.y + 10;
+                } else if (currentSquishy.shape === 'keycap') {
+                    // Rounded Keycap Square Contour
+                    const kx = Math.sign(Math.cos(angle)) * Math.pow(Math.abs(Math.cos(angle)), 0.6) * radius * 0.95;
+                    const ky = Math.sign(Math.sin(angle)) * Math.pow(Math.abs(Math.sin(angle)), 0.6) * radius * 0.95;
+                    node.targetX = center.x + kx * stretchFactor.x;
+                    node.targetY = center.y + ky * stretchFactor.y;
+                } else if (currentSquishy.shape === 'cat') {
+                    // Add cat ears
+                    let r = radius;
+                    if ((angle > 3.8 && angle < 4.4) || (angle > 5.0 && angle < 5.6)) {
+                        r += 25; // Ear peaks
+                    }
+                    node.targetX = center.x + Math.cos(angle) * r * stretchFactor.x;
+                    node.targetY = center.y + Math.sin(angle) * r * stretchFactor.y;
+                } else if (currentSquishy.shape === 'star') {
+                    // Star points
+                    let r = radius + Math.sin(angle * 5) * 20;
+                    node.targetX = center.x + Math.cos(angle) * r * stretchFactor.x;
+                    node.targetY = center.y + Math.sin(angle) * r * stretchFactor.y;
+                } else {
+                    node.targetX = center.x + Math.cos(angle) * currentRadiusX;
+                    node.targetY = center.y + Math.sin(angle) * currentRadiusY;
+                }
+
+                // If user is dragging a specific node directly
+                if (isDragging && i === activeNodeIndex) {
+                    node.targetX = touchPos.x;
+                    node.targetY = touchPos.y;
+                }
+
+                // Spring forces towards target
+                const ax = (node.targetX - node.x) * elasticity;
+                const ay = (node.targetY - node.y) * elasticity;
+
+                node.vx = (node.vx + ax) * damping;
+                node.vy = (node.vy + ay) * damping;
+
+                node.x += node.vx;
+                node.y += node.vy;
+            });
+
+            // Gradually decay global stretch factor back to normal
+            stretchFactor.x += (1 - stretchFactor.x) * 0.08;
+            stretchFactor.y += (1 - stretchFactor.y) * 0.08;
+        }
+
+        function drawSquishy() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            updatePhysics();
+
+            // Draw outer shadow
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(nodes[0].x, nodes[0].y + 15);
+            for (let i = 1; i < nodes.length; i++) {
+                ctx.lineTo(nodes[i].x, nodes[i].y + 15);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(219, 112, 147, 0.2)';
+            ctx.filter = 'blur(10px)';
+            ctx.fill();
+            ctx.restore();
+
+            // Draw main deformable body using smooth bezier curve path
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo((nodes[0].x + nodes[nodes.length - 1].x) / 2, (nodes[0].y + nodes[nodes.length - 1].y) / 2);
+
+            for (let i = 0; i < nodes.length; i++) {
+                const nextNode = nodes[(i + 1) % nodes.length];
+                const xc = (nodes[i].x + nextNode.x) / 2;
+                const yc = (nodes[i].y + nextNode.y) / 2;
+                ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, xc, yc);
+            }
+            ctx.closePath();
+
+            // Fill color with soft gradient depth
+            const grad = ctx.createRadialGradient(
+                center.x - 20, center.y - 20, 10,
+                center.x, center.y, radius * 1.3
+            );
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, currentSquishy.color);
+            grad.addColorStop(1, adjustColor(currentSquishy.color, -40));
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = adjustColor(currentSquishy.color, -30);
+            ctx.stroke();
+            ctx.restore();
+
+            // Draw inner decor (Glitter, Beads, Bubbles)
+            drawInnerDecor();
+
+            // Draw Facial Expression
+            drawFace();
+
+            // Highlight shine overlay
+            drawGlossShine();
+
+            requestAnimationFrame(drawSquishy);
+        }
+
+        // Render inner sprinkles / glitter
+        function drawInnerDecor() {
+            if (currentSquishy.decor === 'none') return;
+
+            ctx.save();
+            // Clip to squishy shape
+            ctx.beginPath();
+            ctx.moveTo(nodes[0].x, nodes[0].y);
+            for (let i = 1; i < nodes.length; i++) {
+                ctx.lineTo(nodes[i].x, nodes[i].y);
+            }
+            ctx.closePath();
+            ctx.clip();
+
+            const time = Date.now() * 0.002;
+            if (currentSquishy.decor === 'glitter') {
+                for (let i = 0; i < 15; i++) {
+                    const gx = center.x + Math.sin(time + i) * (radius * 0.5);
+                    const gy = center.y + Math.cos(time * 0.7 + i * 2) * (radius * 0.5);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + Math.sin(time + i) * 0.4})`;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (currentSquishy.decor === 'beads') {
+                for (let i = 0; i < 8; i++) {
+                    const bx = center.x + Math.cos(i * 0.8) * 45;
+                    const by = center.y + Math.sin(i * 0.8) * 45;
+                    ctx.fillStyle = i % 2 === 0 ? '#ff4081' : '#7c4dff';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Pearl highlight
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(bx - 2, by - 2, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (currentSquishy.decor === 'foam_balls') {
+                for (let i = 0; i < 12; i++) {
+                    const fx = center.x + Math.sin(i * 1.2) * 50;
+                    const fy = center.y + Math.cos(i * 1.5) * 50;
+                    ctx.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][i % 4];
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        // Draw facial features based on squishy face style
+        function drawFace() {
+            ctx.save();
+            ctx.fillStyle = '#2d3748';
+            ctx.strokeStyle = '#2d3748';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+
+            // Face position moves slightly with deformation center
+            let faceX = center.x;
+            let faceY = center.y;
+
+            if (currentSquishy.face === 'cute') {
+                // Eyes
+                ctx.beginPath();
+                ctx.arc(faceX - 22, faceY - 5, 5, 0, Math.PI * 2);
+                ctx.arc(faceX + 22, faceY - 5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                // Eye highlights
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(faceX - 24, faceY - 7, 2, 0, Math.PI * 2);
+                ctx.arc(faceX + 20, faceY - 7, 2, 0, Math.PI * 2);
+                ctx.fill();
+                // Mouth : 3
+                ctx.beginPath();
+                ctx.arc(faceX - 6, faceY + 8, 6, 0, Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(faceX + 6, faceY + 8, 6, 0, Math.PI);
+                ctx.stroke();
+                // Cheek blush
+                ctx.fillStyle = 'rgba(255, 99, 132, 0.4)';
+                ctx.beginPath();
+                ctx.arc(faceX - 32, faceY + 5, 8, 0, Math.PI * 2);
+                ctx.arc(faceX + 32, faceY + 5, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+            } else if (currentSquishy.face === 'uwu') {
+                // u u eyes
+                ctx.beginPath();
+                ctx.arc(faceX - 22, faceY - 8, 8, 0, Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(faceX + 22, faceY - 8, 8, 0, Math.PI);
+                ctx.stroke();
+                // w mouth
+                ctx.beginPath();
+                ctx.arc(faceX - 5, faceY + 8, 5, 0, Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(faceX + 5, faceY + 8, 5, 0, Math.PI);
+                ctx.stroke();
+
+            } else if (currentSquishy.face === 'happy') {
+                // ^ ^ eyes
+                ctx.beginPath();
+                ctx.moveTo(faceX - 28, faceY - 5);
+                ctx.lineTo(faceX - 20, faceY - 12);
+                ctx.lineTo(faceX - 12, faceY - 5);
+                ctx.moveTo(faceX + 12, faceY - 5);
+                ctx.lineTo(faceX + 20, faceY - 12);
+                ctx.lineTo(faceX + 28, faceY - 5);
+                ctx.stroke();
+                // Open smiling mouth
+                ctx.fillStyle = '#ff6b6b';
+                ctx.beginPath();
+                ctx.arc(faceX, faceY + 5, 12, 0, Math.PI);
+                ctx.fill();
+            } else if (currentSquishy.face === 'wink') {
+                // One open eye, one wink
+                ctx.beginPath();
+                ctx.arc(faceX - 22, faceY - 5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(faceX + 14, faceY - 5);
+                ctx.lineTo(faceX + 22, faceY - 10);
+                ctx.lineTo(faceX + 30, faceY - 5);
+                ctx.stroke();
+                // O mouth
+                ctx.beginPath();
+                ctx.arc(faceX, faceY + 8, 5, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (currentSquishy.face === 'sleepy') {
+                // - - eyes
+                ctx.beginPath();
+                ctx.moveTo(faceX - 28, faceY - 5);
+                ctx.lineTo(faceX - 14, faceY - 5);
+                ctx.moveTo(faceX + 14, faceY - 5);
+                ctx.lineTo(faceX + 28, faceY - 5);
+                ctx.stroke();
+                // bubble zZZ
+                ctx.fillStyle = '#a0aec0';
+                ctx.font = 'bold 12px Noto Sans KR';
+                ctx.fillText('zZZ', faceX + 25, faceY - 20);
+            }
+            ctx.restore();
+        }
+
+        // Glossy glossy reflection
+        function drawGlossShine() {
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(center.x - 30, center.y - 45, 20, 10, -Math.PI / 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(center.x - 45, center.y - 30, 8, 5, -Math.PI / 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Color helper
+        function adjustColor(hex, lum) {
+            hex = String(hex).replace(/[^0-9a-f]/gi, '');
+            if (hex.length < 6) {
+                hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+            }
+            lum = lum || 0;
+            let rgb = "#", c, i;
+            for (i = 0; i < 3; i++) {
+                c = parseInt(hex.substr(i*2,2), 16);
+                c = Math.round(Math.min(Math.max(0, c + (c * (lum / 100))), 255)).toString(16);
+                rgb += ("00"+c).substr(c.length);
+            }
+            return rgb;
+        }
+
+        /* ==========================================
+           4. INTERACTION HANDLING (Mouse/Touch)
+           ========================================== */
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function handlePointerDown(e) {
+            initAudio();
+            touchPos = getCanvasPos(e);
+            isDragging = true;
+
+            // Find closest mesh node
+            let minDist = Infinity;
+            activeNodeIndex = 0;
+            nodes.forEach((node, i) => {
+                const dist = Math.hypot(node.x - touchPos.x, node.y - touchPos.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    activeNodeIndex = i;
+                }
+            });
+
+            if (currentTool === 'touch') {
+                // Squeeze inward at touch point
+                nodes[activeNodeIndex].vx += (touchPos.x - center.x) * -0.5;
+                nodes[activeNodeIndex].vy += (touchPos.y - center.y) * -0.5;
+                playASMRSound('touch', currentSquishy.texture);
+                spawnParticle(touchPos.x, touchPos.y, '✨');
+
+            } else if (currentTool === 'squish') {
+                // Compress squishy globally
+                stretchFactor.x = 1.35;
+                stretchFactor.y = 0.65;
+                playASMRSound('squish', currentSquishy.texture);
+                spawnParticle(center.x, center.y, '💖');
+
+            } else if (currentTool === 'stretch') {
+                // Pull node far out
+                stretchFactor.x = 1.4;
+                stretchFactor.y = 0.8;
+                playASMRSound('stretch', currentSquishy.texture);
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isDragging) return;
+            touchPos = getCanvasPos(e);
+
+            if (currentTool === 'stretch') {
+                nodes[activeNodeIndex].x = touchPos.x;
+                nodes[activeNodeIndex].y = touchPos.y;
+            } else if (currentTool === 'touch') {
+                // Continuous soft ripples
+                nodes[activeNodeIndex].x = touchPos.x;
+                nodes[activeNodeIndex].y = touchPos.y;
+            }
+        }
+
+        function handlePointerUp() {
+            if (isDragging) {
+                isDragging = false;
+                // Spring snap back sound
+                if (currentTool === 'stretch') {
+                    playASMRSound('touch', currentSquishy.texture);
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        canvas.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', (e) => { handlePointerDown(e); e.preventDefault(); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { handlePointerMove(e); e.preventDefault(); }, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // Tool selector
+        function setAction(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.className = 'tool-btn bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-xl py-2 flex flex-col items-center justify-center transition font-bold text-xs';
+            });
+            const activeBtn = document.getElementById(`tool-${tool}`);
+            if (activeBtn) {
+                activeBtn.className = 'tool-btn bg-pink-500 text-white rounded-xl py-2 flex flex-col items-center justify-center shadow transition font-bold text-xs';
+            }
+        }
+
+        // Pop Bubble Effect Action
+        function popBubblesEffect() {
+            playASMRSound('pop', currentSquishy.texture);
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const rx = center.x + (Math.random() - 0.5) * radius;
+                    const ry = center.y + (Math.random() - 0.5) * radius;
+                    spawnParticle(rx, ry, '💥');
+                    playASMRSound('pop', currentSquishy.texture);
+                }, i * 80);
+            }
+        }
+
+        // Floating emoji particles
+        function spawnParticle(x, y, emoji) {
+            const layer = document.getElementById('particle-layer');
+            const particle = document.createElement('div');
+            particle.className = 'absolute text-xl pointer-events-none animate-bubble';
+            
+            // Map canvas coord to DOM percent
+            const rect = canvas.getBoundingClientRect();
+            const leftPercent = (x / canvas.width) * 100;
+            const topPercent = (y / canvas.height) * 100;
+
+            particle.style.left = `${leftPercent}%`;
+            particle.style.top = `${topPercent}%`;
+            particle.innerText = emoji;
+
+            layer.appendChild(particle);
+            setTimeout(() => { particle.remove(); }, 1200);
+        }
+
+        /* ==========================================
+           5. YOUTUBE LIVE STREAM SIMULATOR
+           ========================================== */
+        const chatNames = [
+            '말랑공주', 'ASMR덕후', '젤리츄', '슬라임마스터', '구독자100만',
+            '민초파', '초코쿠키', '뽀짝뽀짝', '스퀴시덕후', '냥냥이'
+        ];
+
+        const chatMessages = [
+            '우와 소리 진짜 힐링돼요 ㅠㅠㅠ',
+            '이 말랑이 어디서 사셨어요?? 너무 말랑해보여요!',
+            '늘이기 더 해주세요!! 쭈욱~~',
+            'ASMR 이어폰 끼고 듣는 중 👂✨',
+            '색감 대박 예쁘다... 파츠 소리 너무 좋다',
+            '복숭아 모양 진짜 신의 한 수 ㅋㅋㅋ',
+            '손가락으로 꾹 누르는 것 더 보여주세요!',
+            '구독과 좋아요 누르고 갑니다 👍'
+        ];
+
+        function toggleLiveStream() {
+            isLive = !isLive;
+            const liveBtn = document.getElementById('live-toggle-btn');
+            const liveDot = document.getElementById('live-dot');
+            const liveText = document.getElementById('live-text');
+            const statusTitle = document.getElementById('live-status-title');
+            const badgeDot = document.getElementById('live-badge-dot');
+            const ping = document.getElementById('live-ping');
+
+            if (isLive) {
+                liveBtn.className = 'flex items-center space-x-2 bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded-full font-bold text-sm transition-all shadow-md animate-pulse';
+                liveText.innerText = '방송 종료';
+                statusTitle.innerText = '라이브 방송 중!';
+                statusTitle.className = 'font-bold text-xs text-red-600';
+                badgeDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-red-500';
+                ping.classList.remove('hidden');
+
+                liveViewerCount = Math.floor(Math.random() * 200) + 150;
+                document.getElementById('viewer-count').innerText = liveViewerCount;
+
+                document.getElementById('live-chat-box').innerHTML = '';
+                addLiveChat('SYSTEM', '🔴 유튜브 라이브 방송이 시작되었습니다!');
+
+                // Start Chat & Superchat Loop
+                liveTimer = setInterval(updateLiveLoop, 2200);
+
+            } else {
+                liveBtn.className = 'flex items-center space-x-2 bg-slate-200 hover:bg-red-500 text-slate-700 hover:text-white px-4 py-1.5 rounded-full font-bold text-sm transition-all shadow-sm';
+                liveText.innerText = '라이브 시작';
+                statusTitle.innerText = '방송 OFF';
+                statusTitle.className = 'font-bold text-xs text-slate-600';
+                badgeDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-slate-400';
+                ping.classList.add('hidden');
+
+                document.getElementById('viewer-count').innerText = '0';
+                clearInterval(liveTimer);
+                addLiveChat('SYSTEM', '⚪ 방송이 종료되었습니다.');
+            }
+        }
+
+        function updateLiveLoop() {
+            if (!isLive) return;
+
+            // Fluctuating view count
+            liveViewerCount += Math.floor(Math.random() * 25) - 10;
+            if (liveViewerCount < 50) liveViewerCount = 50;
+            document.getElementById('viewer-count').innerText = liveViewerCount;
+
+            // Add viewer message
+            const name = chatNames[Math.floor(Math.random() * chatNames.length)];
+            const msg = chatMessages[Math.floor(Math.random() * chatMessages.length)];
+            addLiveChat(name, msg);
+
+            // Chance of Superchat donation!
+            if (Math.random() < 0.35) {
+                triggerSuperchat();
+            }
+        }
+
+        function addLiveChat(user, text) {
+            const chatBox = document.getElementById('live-chat-box');
+            const msgEl = document.createElement('div');
+            msgEl.className = 'p-1.5 rounded-lg bg-slate-50 border border-slate-100 flex items-start space-x-1.5';
+            
+            if (user === 'SYSTEM') {
+                msgEl.innerHTML = `<span class="font-bold text-pink-600 text-[11px]">${text}</span>`;
+            } else {
+                msgEl.innerHTML = `
+                    <span class="font-bold text-slate-700 text-[11px] whitespace-nowrap">${user}:</span>
+                    <span class="text-slate-600 text-[11px]">${text}</span>
+                `;
+            }
+
+            chatBox.appendChild(msgEl);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function triggerSuperchat() {
+            const donor = chatNames[Math.floor(Math.random() * chatNames.length)];
+            const donationAmount = [10, 30, 50, 100][Math.floor(Math.random() * 4)];
+            const donationMsgs = [
+                '스퀴시 소리 너무 좋아서 후원합니다! ❤️',
+                '오늘 방송 레전드네요 ㅋㅋㅋ 코인 받아가세요!',
+                'ASMR 최고! 맛있는 거 사드세요!! 💸',
+                '말랑이 또 만들어주세요!! 후원 팍팍!'
+            ];
+
+            // Update user coin balance
+            coins += donationAmount;
+            updateCoinDisplay();
+            playASMRSound('coin', 'water');
+
+            // Show Toast
+            const toast = document.getElementById('superchat-toast');
+            document.getElementById('sc-user').innerText = `💎 ${donor}`;
+            document.getElementById('sc-amount').innerText = `+${donationAmount} 코인 후원!`;
+            document.getElementById('sc-msg').innerText = donationMsgs[Math.floor(Math.random() * donationMsgs.length)];
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+
+            // Spawn floating heart particle
+            spawnParticle(center.x, center.y - 40, '💸');
+        }
+
+        function sendUserChat() {
+            const input = document.getElementById('user-chat-input');
+            if (input.value.trim()) {
+                addLiveChat('나(스트리머)', input.value.trim());
+                input.value = '';
+            }
+        }
+
+        function updateCoinDisplay() {
+            document.getElementById('coin-count').innerText = coins;
+        }
+
+        /* ==========================================
+           6. INVENTORY & MAKER & SHOP MANAGEMENT
+           ========================================== */
+        function switchTab(tab) {
+            document.getElementById('view-collection').classList.add('hidden');
+            document.getElementById('view-maker').classList.add('hidden');
+            document.getElementById('view-shop').classList.add('hidden');
+
+            document.getElementById('tab-collection').className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-pink-100 transition';
+            document.getElementById('tab-maker').className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-pink-100 transition';
+            document.getElementById('tab-shop').className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-pink-100 transition';
+
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            document.getElementById(`view-${tab}`).classList.add('flex');
+            document.getElementById(`tab-${tab}`).className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl bg-pink-500 text-white shadow transition';
+        }
+
+        function renderCollection() {
+            const grid = document.getElementById('collection-grid');
+            grid.innerHTML = '';
+
+            const unlockedItems = userInventory.filter(i => i.unlocked);
+            document.getElementById('item-count-badge').innerText = `${unlockedItems.length}개 보유`;
+
+            unlockedItems.forEach(item => {
+                const isSelected = item.id === currentSquishy.id;
+                const card = document.createElement('div');
+                card.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center justify-between cursor-pointer transition transform hover:scale-105 ${isSelected ? 'border-pink-500 bg-pink-50/90 shadow-sm' : 'border-pink-100 bg-white hover:border-pink-300'}`;
+                card.onclick = () => selectSquishy(item);
+
+                card.innerHTML = `
+                    <div class="text-3xl mb-1">${item.emoji}</div>
+                    <div class="text-xs font-bold text-slate-800 text-center truncate w-full">${item.name}</div>
+                    <span class="text-[10px] text-pink-500 font-bold mt-1">${getTextureLabel(item.texture)}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            grid.innerHTML = '';
+
+            const shopItems = userInventory.filter(i => !i.unlocked);
+
+            if (shopItems.length === 0) {
+                grid.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">모든 레어 스퀴시를 다 모으셨습니다! 🎉</div>`;
+                return;
+            }
+
+            shopItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-2xl border border-pink-200 bg-white flex items-center justify-between shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-center space-x-2.5">
+                        <div class="text-3xl">${item.emoji}</div>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">${item.name}</div>
+                            <div class="text-[10px] text-slate-500">${getTextureLabel(item.texture)}</div>
+                        </div>
+                    </div>
+                    <button onclick="buySquishy('${item.id}')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center shadow transition">
+                        <i class="fa-solid fa-coins mr-1 text-amber-800"></i>${item.price}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectSquishy(item) {
+            currentSquishy = item;
+            document.getElementById('current-squishy-emoji').innerText = item.emoji;
+            document.getElementById('current-squishy-name').innerText = item.name;
+            document.getElementById('current-squishy-type').innerText = getTextureLabel(item.texture);
+            
+            initMesh();
+            renderCollection();
+            playASMRSound('touch', currentSquishy.texture);
+        }
+
+        function buySquishy(itemId) {
+            const item = userInventory.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (coins >= item.price) {
+                coins -= item.price;
+                item.unlocked = true;
+                updateCoinDisplay();
+                renderShop();
+                renderCollection();
+                selectSquishy(item);
+                showModal('🎁 구매 완료!', `[${item.name}] 스퀴시를 상점에서 코인으로 구매했습니다!`);
+                playASMRSound('coin', 'water');
+            } else {
+                showModal('🔒 코인 부족', '유튜브 라이브 방송을 켜서 시청자들에게 후원을 받아보세요!');
+            }
+        }
+
+        let selectedMakerShape = 'cat';
+        function selectMakerShape(shape) {
+            selectedMakerShape = shape;
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.className = 'shape-btn p-2 border border-slate-200 rounded-xl text-center text-lg';
+            });
+            const active = document.querySelector(`[data-shape="${shape}"]`);
+            if (active) {
+                active.className = 'shape-btn p-2 border-2 border-pink-400 bg-pink-50 rounded-xl text-center text-lg';
+            }
+        }
+
+        function createNewSquishy() {
+            const name = document.getElementById('maker-name').value.trim() || '나만의 스퀴시';
+            const texture = document.getElementById('maker-texture').value;
+            const color = document.getElementById('maker-color').value;
+            const face = document.getElementById('maker-face').value;
+            const decor = document.getElementById('maker-decor').value;
+
+            const shapeEmojiMap = { cat: '🐱', bear: '🐻', peach: '🍑', bunny: '🐰', heart: '💖', star: '⭐', keycap: '⌨️', donut: '🍩', chick: '🐥' };
+
+            const newItem = {
+                id: 'custom_' + Date.now(),
+                name: name,
+                emoji: shapeEmojiMap[selectedMakerShape] || '✨',
+                color: color,
+                shape: selectedMakerShape,
+                texture: texture,
+                face: face,
+                decor: decor,
+                price: 0,
+                unlocked: true
+            };
+
+            userInventory.unshift(newItem);
+            renderCollection();
+            switchTab('collection');
+            selectSquishy(newItem);
+            showModal('✨ 제작 완료!', `나만의 [${name}] 스퀴시가 보관함에 추가되었습니다!`);
+        }
+
+        function getTextureLabel(txt) {
+            switch(txt) {
+                case 'water': return '💧 푸딩 물말랑이';
+                case 'foam': return '☁️ 메모리폼 스퀴시';
+                case 'slime': return '✨ 클리어 슬랑이';
+                case 'butter': return '🧈 버터 말랑이';
+                case 'keycap': return '⌨️ 말랑 스위치 키캡';
+                default: return '✨ 특수 말랑이';
+            }
+        }
+
+        function showModal(title, body) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerText = body;
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+
+        // Hex color picker update
+        document.getElementById('maker-color').addEventListener('input', (e) => {
+            document.getElementById('color-hex').innerText = e.target.value;
+        });
+
+        /* ==========================================
+           7. INITIALIZATION ON WINDOW LOAD
+           ========================================== */
+        window.onload = function () {
+            initMesh();
+            renderCollection();
+            renderShop();
+            drawSquishy();
+
+            // Resize handle for canvas responsiveness
+            window.addEventListener('resize', () => {
+                const container = document.getElementById('canvas-container');
+                if (container) {
+                    // Mesh naturally centers inside fixed internal coordinate 450x420
+                }
+            });
+        }
+    </script>
+</body>
+</html>
